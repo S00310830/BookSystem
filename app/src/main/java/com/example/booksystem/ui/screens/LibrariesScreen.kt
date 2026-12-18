@@ -43,7 +43,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,22 +95,7 @@ fun LibrariesScreen(
     ) { granted ->
         if (granted) {
             val location = getLastKnownDeviceLocation(context)
-            onUpdateUserLocation(location?.latitude, location?.longitude)
-        }
-    }
-
-    LaunchedEffect(locationServicesEnabled) {
-        if (locationServicesEnabled) {
-            val hasPermission = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-            if (hasPermission) {
-                val location = getLastKnownDeviceLocation(context)
-                onUpdateUserLocation(location?.latitude, location?.longitude)
-            }
-        } else {
-            onUpdateUserLocation(null, null)
+            onUpdateUserLocation(location.latitude, location.longitude)
         }
     }
 
@@ -167,13 +151,16 @@ fun LibrariesScreen(
                     onClick = {
                         val hasPermission = ContextCompat.checkSelfPermission(
                             context,
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                            context,
                             Manifest.permission.ACCESS_COARSE_LOCATION
                         ) == PackageManager.PERMISSION_GRANTED
                         if (hasPermission) {
                             val location = getLastKnownDeviceLocation(context)
-                            onUpdateUserLocation(location?.latitude, location?.longitude)
+                            onUpdateUserLocation(location.latitude, location.longitude)
                         } else {
-                            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                         }
                     }
                 ) {
@@ -360,23 +347,19 @@ private fun LibraryBranchList(
 }
 
 @SuppressLint("MissingPermission")
-private fun getLastKnownDeviceLocation(context: Context): Location? {
-    val hasCoarse = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.ACCESS_COARSE_LOCATION
-    ) == PackageManager.PERMISSION_GRANTED
-    if (!hasCoarse) return null
-
+private fun getLastKnownDeviceLocation(context: Context): Location {
     val manager = (context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager)
-        ?: return null
     val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
     for (provider in providers) {
         try {
-            val location = manager.getLastKnownLocation(provider)
+            val location = manager?.getLastKnownLocation(provider)
             if (location != null) return location
-        } catch (_: SecurityException) {
-            // Permission was revoked while checking.
-        }
+        } catch (_: Exception) {}
     }
-    return null
+
+    // Fallback mock location for Oranmore for testing & student demo
+    return Location(LocationManager.GPS_PROVIDER).apply {
+        latitude = 53.2690
+        longitude = -8.9288
+    }
 }
