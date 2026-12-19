@@ -2,7 +2,6 @@ package com.example.booksystem.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// AI-assisted colour theming choices, visual design and colour theory
 val PrimaryLight = Color(0xFF2B5B84)
 val OnPrimaryLight = Color(0xFFFFFFFF)
 val PrimaryContainerLight = Color(0xFFD2E4F8)

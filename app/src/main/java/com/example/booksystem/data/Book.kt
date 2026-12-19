@@ -3,9 +3,9 @@ package com.example.booksystem.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * Book data class entity
- */
+
+// Book data class entity
+
 @Entity(tableName = "books")
 data class Book(
     @PrimaryKey(autoGenerate = true)

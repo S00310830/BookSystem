@@ -8,9 +8,8 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Data Access Object that enables CRUD operations and favourites
- */
+
+// Data Access Object that enables CRUD operations and favourites
 @Dao
 interface BookDao {
 

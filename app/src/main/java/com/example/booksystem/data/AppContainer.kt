@@ -10,9 +10,9 @@ import com.example.booksystem.sensors.DeviceSensorMonitor
 import com.example.booksystem.worker.CatalogSyncWorker
 import java.util.concurrent.TimeUnit
 
-/**
- * Holds apps repositories and instantiates them as well as work manager helpers
- */
+
+// Holds apps repositories and instantiates them as well as work manager helpers
+
 class AppContainer(private val context: Context) {
 
     private val database: BookDatabase by lazy {

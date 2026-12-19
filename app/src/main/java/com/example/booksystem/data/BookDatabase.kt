@@ -5,9 +5,9 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-/**
- * Main database for BookSystem, storing books and the user profile.
- */
+
+// Main database for BookSystem, storing books and the user profile.
+
 @Database(
     entities = [Book::class, UserProfile::class],
     version = 1,

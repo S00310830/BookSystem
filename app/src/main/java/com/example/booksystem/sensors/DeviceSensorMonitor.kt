@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
@@ -28,6 +29,7 @@ class DeviceSensorMonitor(context: Context) : SensorEventListener {
         context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
     private val lightSensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+    private val linearAccelerationSensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
     private val accelerometer: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
     private val _sensorState = MutableStateFlow(SensorUiState())
@@ -43,7 +45,9 @@ class DeviceSensorMonitor(context: Context) : SensorEventListener {
         lightSensor?.let {
             sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
         }
-        accelerometer?.let {
+        linearAccelerationSensor?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        } ?: accelerometer?.let {
             sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
         }
     }
@@ -65,11 +69,25 @@ class DeviceSensorMonitor(context: Context) : SensorEventListener {
                 }
             }
 
-            Sensor.TYPE_ACCELEROMETER -> {
+            Sensor.TYPE_LINEAR_ACCELERATION -> {
                 val x = event.values[0]
                 val y = event.values[1]
                 val z = event.values[2]
                 val magnitude = sqrt(x * x + y * y + z * z)
+
+                val now = System.currentTimeMillis()
+                if (magnitude > SHAKE_THRESHOLD && now - lastShakeTimestampMs > SHAKE_COOLDOWN_MS) {
+                    lastShakeTimestampMs = now
+                    _shakeCount.value++
+                }
+            }
+
+            Sensor.TYPE_ACCELEROMETER -> {
+                val x = event.values[0]
+                val y = event.values[1]
+                val z = event.values[2]
+                // Subtract gravity (9.8 m/s²) to measure actual motion acceleration
+                val magnitude = abs(sqrt(x * x + y * y + z * z) - 9.8f)
 
                 val now = System.currentTimeMillis()
                 if (magnitude > SHAKE_THRESHOLD && now - lastShakeTimestampMs > SHAKE_COOLDOWN_MS) {
@@ -87,7 +105,7 @@ class DeviceSensorMonitor(context: Context) : SensorEventListener {
     // Constants for triggers
     companion object {
         const val LOW_LIGHT_LUX_THRESHOLD = 15f
-        private const val SHAKE_THRESHOLD = 16.5f
+        private const val SHAKE_THRESHOLD = 4.0f
         private const val SHAKE_COOLDOWN_MS = 1500L
     }
 }

@@ -2,9 +2,8 @@ package com.example.booksystem.data
 
 import android.location.Location
 
-/**
- * Represents a local library branch shown on the Libraries screen.
- */
+// Represents a local library branch shown on the Libraries screen.
+
 data class LibraryInfo(
     val id: String,
     val name: String,
